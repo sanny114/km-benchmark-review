@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ナレッジ精査活用 — 3AIディープリサーチ比較</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;700;900&family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1a1c;
+    --ink2:#2d2d30;
+    --paper:#f4efe6;
+    --paper2:#ece5d5;
+    --paper3:#ded4bc;
+    --line:#1a1a1c;
+    --muted:#706a5e;
+    --c1:#c53c1f;   /* ChatGPT red */
+    --c1soft:#f4e1dc;
+    --c2:#b06a1c;   /* Claude amber */
+    --c2soft:#f3e5cf;
+    --c3:#1f5a94;   /* Gemini blue */
+    --c3soft:#d8e4ef;
+    --hi:#e8d56a;
+    --ok:#386b3a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:'Noto Sans JP',system-ui,sans-serif;
+    font-size:15px;line-height:1.7;
+    font-feature-settings:"palt";
+    -webkit-font-smoothing:antialiased;
+  }
+  .serif{font-family:'Noto Serif JP',serif}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* ===== MASTHEAD ===== */
+  .masthead{
+    border-bottom:1px solid var(--ink);
+    background:var(--paper);
+    position:relative;
+  }
+  .mast-top{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 48px;border-bottom:1px solid var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  }
+  .mast-top .crest{font-family:'Noto Serif JP',serif;font-weight:700;letter-spacing:.15em;font-size:12px}
+  .mast-top .dateline{display:flex;gap:24px;color:var(--muted)}
+  .mast-top .dateline b{color:var(--ink)}
+
+  .mast-hero{padding:48px 48px 40px;position:relative}
+  .mast-hero .issue{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;
+    color:var(--muted);margin-bottom:18px;text-transform:uppercase;
+  }
+  .mast-hero h1{
+    font-family:'Noto Serif JP',serif;font-weight:900;
+    font-size:clamp(38px,5.4vw,82px);line-height:1.02;letter-spacing:-.02em;
+    margin:0 0 14px;max-width:1100px;
+  }
+  .mast-hero h1 em{font-style:italic;font-weight:300;color:var(--c2)}
+  .mast-hero .deck{
+    font-family:'Noto Serif JP',serif;font-weight:300;font-size:clamp(18px,1.7vw,24px);
+    line-height:1.55;max-width:780px;color:var(--ink2);margin:0 0 28px;
+  }
+  .mast-hero .deck b{font-weight:600}
+  .mast-hero .byline{
+    display:flex;gap:28px;flex-wrap:wrap;align-items:center;
+    padding-top:22px;border-top:1px solid var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  }
+  .mast-hero .byline .src{display:flex;gap:14px;align-items:center}
+  .mast-hero .byline .src b{padding:3px 10px;border:1px solid var(--ink);border-radius:3px;background:var(--paper2);letter-spacing:.15em}
+  .mast-hero .byline .src.c1 b{background:var(--c1soft);border-color:var(--c1);color:var(--c1)}
+  .mast-hero .byline .src.c2 b{background:var(--c2soft);border-color:var(--c2);color:var(--c2)}
+  .mast-hero .byline .src.c3 b{background:var(--c3soft);border-color:var(--c3);color:var(--c3)}
+
+  /* ===== STICKY NAV ===== */
+  nav.sn{
+    position:sticky;top:0;z-index:30;
+    display:flex;align-items:center;gap:0;
+    background:var(--ink);color:var(--paper);
+    padding:0 48px;
+    border-bottom:1px solid var(--ink);
+  }
+  nav.sn a{
+    color:var(--paper);text-decoration:none;
+    padding:14px 22px;
+    font-family:'Noto Serif JP',serif;font-weight:500;font-size:14px;
+    letter-spacing:.02em;
+    border-right:1px solid rgba(255,255,255,.12);
+    transition:background .2s;
+  }
+  nav.sn a:hover{background:rgba(255,255,255,.08)}
+  nav.sn a .n{font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.55;margin-right:8px;letter-spacing:.1em}
+  nav.sn .mode{margin-left:auto;padding:0 18px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+  nav.sn .mode label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+
+  main{padding:0 48px 96px;max-width:1720px;margin:0 auto}
+
+  /* ===== SECTION HEADER ===== */
+  .secHead{
+    display:grid;grid-template-columns:auto 1fr;gap:32px;
+    padding:72px 0 28px;
+    border-bottom:2px solid var(--ink);
+    margin-bottom:42px;
+    align-items:flex-end;
+  }
+  .secHead .n{
+    font-family:'Noto Serif JP',serif;font-weight:900;
+    font-size:clamp(80px,9vw,140px);line-height:.85;
+    color:var(--ink);letter-spacing:-.04em;
+  }
+  .secHead .n em{font-style:italic;color:var(--c2);font-weight:300}
+  .secHead .tx h2{
+    font-family:'Noto Serif JP',serif;font-weight:700;
+    font-size:clamp(26px,2.8vw,40px);line-height:1.15;letter-spacing:-.01em;
+    margin:0 0 10px;
+  }
+  .secHead .tx p{margin:0;color:var(--muted);font-size:15px;max-width:720px;line-height:1.7}
+  .secHead .tx .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+    color:var(--c2);margin-bottom:8px;
+  }
+
+  /* ===== SECTION 1 ===== */
+  .execGrid{display:grid;grid-template-columns:1.35fr 1fr;gap:44px;align-items:flex-start}
+  @media (max-width:1000px){.execGrid{grid-template-columns:1fr}}
+
+  .thesis{position:relative}
+  .thesis .kicker{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:14px;
+  }
+  .thesis .pull{
+    font-family:'Noto Serif JP',serif;font-weight:300;
+    font-size:clamp(26px,3vw,44px);line-height:1.25;letter-spacing:-.01em;
+    margin:0 0 18px;
+  }
+  .thesis .pull b{font-weight:700;background:linear-gradient(transparent 60%, var(--hi) 60%);padding:0 2px}
+  .thesis .pull em{font-style:italic;color:var(--c1)}
+  .thesis .sub{font-family:'Noto Serif JP',serif;font-size:17px;line-height:1.75;color:var(--ink2);margin:0 0 32px;max-width:640px}
+
+  .pillars{display:grid;gap:20px}
+  .pillar{
+    display:grid;grid-template-columns:64px 1fr;gap:20px;align-items:flex-start;
+    padding:20px 4px;border-top:1px solid var(--ink);
+  }
+  .pillar:last-child{border-bottom:1px solid var(--ink)}
+  .pillar .pn{
+    font-family:'Noto Serif JP',serif;font-weight:900;font-size:46px;line-height:.9;
+    color:var(--c2);
+  }
+  .pillar h4{font-family:'Noto Serif JP',serif;font-weight:700;font-size:19px;margin:0 0 6px;letter-spacing:.01em}
+  .pillar p{margin:0;font-size:14px;line-height:1.7;color:var(--ink2)}
+
+  .personas{display:flex;flex-direction:column;gap:0}
+  .persona{
+    padding:24px 0;border-top:1px solid var(--ink);position:relative;
+  }
+  .persona:last-child{border-bottom:1px solid var(--ink)}
+  .persona .tag{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .persona .tag .chip{
+    padding:2px 10px;border:1px solid currentColor;border-radius:2px;font-weight:700;
+  }
+  .persona.c1 .tag{color:var(--c1)}
+  .persona.c2 .tag{color:var(--c2)}
+  .persona.c3 .tag{color:var(--c3)}
+  .persona h4{font-family:'Noto Serif JP',serif;font-weight:700;font-size:22px;margin:0 0 8px;letter-spacing:-.005em}
+  .persona p{margin:0;font-size:14px;line-height:1.75;color:var(--ink2)}
+  .persona p b{font-weight:700;color:var(--ink)}
+
+  .recipe{
+    margin-top:40px;padding:28px 32px;background:var(--ink);color:var(--paper);
+    border-radius:4px;
+  }
+  .recipe .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:14px}
+  .recipe h3{font-family:'Noto Serif JP',serif;font-weight:700;font-size:24px;margin:0 0 18px;letter-spacing:-.005em}
+  .recipe ol{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  .recipe li{display:grid;grid-template-columns:90px auto 1fr;gap:16px;align-items:baseline;font-size:14px;line-height:1.6}
+  .recipe li .step{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .recipe li .who{font-family:'Noto Serif JP',serif;font-weight:700;font-size:16px}
+  .recipe li.c1 .who{color:var(--c1soft)}
+  .recipe li.c2 .who{color:var(--c2soft)}
+  .recipe li.c3 .who{color:var(--c3soft)}
+
+  /* consensus */
+  .consensus{
+    display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:64px;
+    border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);
+  }
+  @media (max-width:900px){.consensus{grid-template-columns:1fr}}
+  .cBox{padding:32px 28px;position:relative}
+  .cBox.agree{border-right:1px solid var(--ink);background:linear-gradient(var(--paper), var(--paper))}
+  @media (max-width:900px){.cBox.agree{border-right:none;border-bottom:1px solid var(--ink)}}
+  .cBox .ebrow{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+    display:flex;align-items:center;gap:10px;margin-bottom:14px;
+  }
+  .cBox.agree .ebrow{color:var(--ok)}
+  .cBox.differ .ebrow{color:var(--c1)}
+  .cBox h3{font-family:'Noto Serif JP',serif;font-weight:700;font-size:26px;margin:0 0 18px;letter-spacing:-.005em}
+  .cBox ul{list-style:none;padding:0;margin:0}
+  .cBox li{
+    padding:10px 0 10px 24px;border-top:1px solid rgba(26,26,28,.12);
+    font-size:14px;line-height:1.6;position:relative;
+  }
+  .cBox li:first-child{border-top:none}
+  .cBox li::before{
+    content:"";position:absolute;left:0;top:18px;width:10px;height:1px;background:var(--ink);
+  }
+  .cBox li b{font-weight:700}
+
+  /* ===== SECTION 2 — MATRIX ===== */
+  .matrixWrap{margin-bottom:64px;border:1px solid var(--ink);background:var(--paper)}
+  .matrix{
+    display:grid;grid-template-columns:200px repeat(3,1fr);
+  }
+  .mCell{padding:22px 20px;border-right:1px solid rgba(26,26,28,.2);border-top:1px solid rgba(26,26,28,.2);font-size:13.5px;line-height:1.65;min-height:160px}
+  .mCell:nth-child(4n){border-right:none}
+  .matrix > .mCell:nth-child(-n+4){border-top:none}
+  .mHead{background:var(--ink);color:var(--paper);border-right-color:rgba(255,255,255,.12)}
+  .mHead{padding:16px 20px;min-height:0;display:flex;align-items:center;gap:10px;font-family:'Noto Serif JP',serif;font-weight:700;font-size:16px;letter-spacing:.02em}
+  .mHead .ind{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .mHead.c1 .ind{background:var(--c1)}
+  .mHead.c2 .ind{background:var(--c2)}
+  .mHead.c3 .ind{background:var(--c3)}
+  .mRh{
+    background:var(--paper2);
+    font-family:'Noto Serif JP',serif;font-weight:700;
+    display:flex;flex-direction:column;justify-content:center;gap:4px;
+  }
+  .mRh .no{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--muted)}
+  .mRh .ti{font-size:18px;line-height:1.25;letter-spacing:-.005em}
+  .mCell .lead{font-size:13.5px;line-height:1.65;margin-bottom:8px}
+  .mCell .lead b{font-weight:700}
+  .mCell ul{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink2)}
+  .mCell li{padding:3px 0;position:relative;padding-left:14px}
+  .mCell li::before{content:"▸";position:absolute;left:0;color:var(--muted);font-size:10px;top:4px}
+  .mCell .foot{
+    display:block;margin-top:10px;padding-top:8px;border-top:1px dashed rgba(26,26,28,.25);
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);line-height:1.5;
+  }
+
+  /* ===== PLAYBOOKS ===== */
+  .pbHead{
+    display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:flex-end;
+    padding:56px 0 20px 0;border-bottom:1px solid var(--ink);margin-bottom:32px;
+  }
+  .pbHead .big{
+    font-family:'Noto Serif JP',serif;font-weight:900;font-size:72px;line-height:.85;
+    letter-spacing:-.04em;
+  }
+  .pbHead .big em{font-style:italic;font-weight:300;color:var(--c2)}
+  .pbHead .mid{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+  .pbHead .mid .ebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+  .pbHead .mid h3{font-family:'Noto Serif JP',serif;font-weight:700;font-size:26px;margin:0;letter-spacing:-.005em}
+  .pbHead .rt{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.1em;padding-bottom:10px}
+
+  .playbook{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+    border-left:1px solid var(--ink);border-top:1px solid var(--ink);
+    margin-bottom:24px;
+  }
+  @media (max-width:1150px){.playbook{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:720px){.playbook{grid-template-columns:1fr}}
+
+  .pb{
+    border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);
+    background:var(--paper);padding:28px 24px 24px;
+    display:flex;flex-direction:column;gap:18px;position:relative;
+    transition:background .25s;
+  }
+  .pb:hover{background:var(--paper2)}
+  .pb .ribbon{
+    position:absolute;top:0;left:0;width:100%;height:4px;
+  }
+  .pb.c1 .ribbon{background:var(--c1)}
+  .pb.c2 .ribbon{background:var(--c2)}
+  .pb.c3 .ribbon{background:var(--c3)}
+  .pb .topRow{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+  .pb .sid{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.25em;text-transform:uppercase;
+    padding:3px 8px;border-radius:2px;
+  }
+  .pb.c1 .sid{background:var(--c1soft);color:var(--c1)}
+  .pb.c2 .sid{background:var(--c2soft);color:var(--c2)}
+  .pb.c3 .sid{background:var(--c3soft);color:var(--c3)}
+  .pb .who{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--muted);text-align:right}
+  .pb h4{
+    font-family:'Noto Serif JP',serif;font-weight:700;font-size:22px;line-height:1.3;
+    margin:0;letter-spacing:-.005em;
+  }
+  .pb .case{
+    font-family:'Noto Serif JP',serif;font-size:13.5px;line-height:1.75;
+    padding:14px 16px;background:var(--paper2);border-left:3px solid var(--ink);
+  }
+  .pb.c1 .case{border-left-color:var(--c1)}
+  .pb.c2 .case{border-left-color:var(--c2)}
+  .pb.c3 .case{border-left-color:var(--c3)}
+  .pb .case .lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+  .pb .metric{
+    font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--c1);
+    background:rgba(197,60,31,.08);padding:1px 6px;border-radius:2px;white-space:nowrap;
+  }
+  .pb .steps{
+    list-style:none;padding:0;margin:0;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .pb .steps li{
+    display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:baseline;
+    font-size:13px;line-height:1.6;
+  }
+  .pb .steps li .sn{
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+    color:var(--muted);border-top:1px solid currentColor;padding-top:4px;
+  }
+  .pb .kpi{
+    margin-top:auto;padding-top:14px;border-top:1px solid var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);line-height:1.6;
+    letter-spacing:.02em;
+  }
+  .pb .kpi b{color:var(--ink);font-weight:700;text-transform:uppercase;letter-spacing:.15em;font-size:9.5px;display:block;margin-bottom:4px}
+
+  /* ===== SECTION 3 — ROADMAP ===== */
+  .rmap{margin-top:4px}
+  .rmapGrid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+    border:1px solid var(--ink);background:var(--paper);
+  }
+  @media (max-width:1000px){.rmapGrid{grid-template-columns:1fr}}
+  .phase{
+    padding:32px 28px 28px;border-right:1px solid var(--ink);position:relative;
+    background:var(--paper);
+  }
+  .phase:last-child{border-right:none}
+  @media (max-width:1000px){.phase{border-right:none;border-bottom:1px solid var(--ink)}.phase:last-child{border-bottom:none}}
+  .phase .phTop{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+    padding-bottom:18px;border-bottom:1px solid var(--ink);margin-bottom:22px;
+  }
+  .phase .phN{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+  }
+  .phase h3{
+    font-family:'Noto Serif JP',serif;font-weight:700;font-size:28px;line-height:1;
+    margin:4px 0 0;letter-spacing:-.01em;
+  }
+  .phase h3 em{font-family:'Noto Serif JP',serif;font-style:italic;font-weight:300;font-size:15px;display:block;color:var(--muted);margin-top:6px;letter-spacing:0}
+  .phase .dot{
+    width:12px;height:12px;border-radius:50%;background:var(--hi);border:2px solid var(--ink);
+  }
+
+  .pBlock{padding:18px 0;border-top:1px solid rgba(26,26,28,.15)}
+  .pBlock:first-of-type{border-top:none;padding-top:0}
+  .pBlock .bt{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .pBlock .bt .ind{width:8px;height:8px;border-radius:50%}
+  .pBlock.c1 .bt .ind{background:var(--c1)}
+  .pBlock.c2 .bt .ind{background:var(--c2)}
+  .pBlock.c3 .bt .ind{background:var(--c3)}
+  .pBlock .ai{font-family:'Noto Serif JP',serif;font-weight:700;font-size:16px}
+  .pBlock.c1 .ai{color:var(--c1)}
+  .pBlock.c2 .ai{color:var(--c2)}
+  .pBlock.c3 .ai{color:var(--c3)}
+  .pBlock .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.1em;margin-bottom:8px}
+  .pBlock ul{list-style:none;padding:0;margin:0;font-size:13.5px;line-height:1.6}
+  .pBlock ul li{padding:3px 0 3px 18px;position:relative}
+  .pBlock ul li::before{content:"―";position:absolute;left:0;color:var(--muted);font-size:12px;top:4px}
+
+  .rmNote{
+    margin-top:28px;padding:22px 28px;
+    background:var(--ink);color:var(--paper);
+    display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+  }
+  .rmNote .big{font-family:'Noto Serif JP',serif;font-weight:300;font-size:22px;line-height:1.4;letter-spacing:-.005em;max-width:900px}
+  .rmNote .big b{font-weight:700;background:linear-gradient(transparent 62%, rgba(232,213,106,.6) 62%);padding:0 3px}
+  .rmNote .sig{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.55;white-space:nowrap}
+
+  /* ===== COLOPHON ===== */
+  footer{
+    border-top:2px solid var(--ink);margin:80px 0 0;padding:32px 0 40px;
+    display:grid;grid-template-columns:1fr auto;gap:24px;align-items:flex-end;
+  }
+  @media (max-width:760px){footer{grid-template-columns:1fr}}
+  footer .logo{font-family:'Noto Serif JP',serif;font-weight:900;font-size:22px;letter-spacing:.1em}
+  footer .legend{display:flex;gap:22px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--muted);align-items:center}
+  footer .legend .lg{display:flex;gap:8px;align-items:center}
+  footer .legend .lg .pip{width:10px;height:10px;border-radius:50%}
+  footer .legend .c1{background:var(--c1)}
+  footer .legend .c2{background:var(--c2)}
+  footer .legend .c3{background:var(--c3)}
+  footer .cp{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.05em;margin-top:14px}
+
+  /* small screens */
+  @media (max-width:760px){
+    .mast-top,.mast-hero{padding-left:24px;padding-right:24px}
+    main{padding:0 24px 64px}
+    nav.sn{padding:0 16px;overflow-x:auto;white-space:nowrap;flex-wrap:nowrap}
+    nav.sn a{padding:12px 14px;font-size:13px}
+    nav.sn .mode{display:none}
+    .secHead{grid-template-columns:1fr;gap:12px;padding:48px 0 20px}
+    .matrix{grid-template-columns:130px repeat(3,1fr);font-size:12px}
+    .mCell{padding:14px 12px}
+    .pbHead{grid-template-columns:1fr;gap:8px}
+    .pbHead .rt{display:none}
+  }
+
+  body.plain{background:#fafafa}
+  body.plain .mast-hero h1,body.plain .mast-hero h1 em{color:var(--ink) !important}
+</style>
+</head>
+<body>
+
+<!-- ============ MASTHEAD ============ -->
+<header class="masthead">
+  <div class="mast-top">
+    <span class="crest">KM BENCHMARK REVIEW</span>
+    <div class="dateline">
+      <span><b>Vol. 01</b> / Issue I</span>
+      <span>Apr. 2026</span>
+      <span>COMPARATIVE RESEARCH</span>
+    </div>
+  </div>
+  <div class="mast-hero">
+    <div class="issue">A Three-Way Reading · ChatGPT × Claude × Gemini</div>
+    <h1>蓄積から、<em>対話</em>へ。<br>3つの知性が読んだ「ナレッジ精査・活用」。</h1>
+    <p class="deck">ChatGPT・Claude・Geminiの3AIが、同じ問い（BPO事業のナレッジマネジメント高度化）に対して書いた<b>ディープリサーチ3本</b>を、同じ設計で読み比べる。共通の結論、割れた斬り口、そして「どう実装するか」を、事例と手順とKPIで連結する。</p>
+    <div class="byline">
+      <span>SOURCE REPORTS</span>
+      <span class="src c1"><b>ChatGPT</b> · 154 lines / 14.6k ch</span>
+      <span class="src c2"><b>Claude</b> · 81 lines / 4.9k ch</span>
+      <span class="src c3"><b>Gemini</b> · 141 lines / 12.3k ch</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ NAV ============ -->
+<nav class="sn">
+  <a href="#s1"><span class="n">01</span>サマリ比較</a>
+  <a href="#s2"><span class="n">02</span>観点マトリクス</a>
+  <a href="#s3"><span class="n">03</span>実装プレイブック</a>
+  <a href="#s4"><span class="n">04</span>ロードマップ</a>
+  <div class="mode"><label><input type="checkbox" id="plainMode"> plain</label></div>
+</nav>
+
+<main>
+
+<!-- =================================================================
+     SECTION 1 — SUMMARY
+     ================================================================= -->
+<section id="s1">
+  <div class="secHead">
+    <div class="n">01</div>
+    <div class="tx">
+      <div class="eyebrow">Executive Reading</div>
+      <h2>3AIが口を揃える結論と、<br>割れた<em style="font-style:italic;font-weight:300;color:var(--c2)">斬り口</em>。</h2>
+      <p>共通見解 → 各AIの個性 → 合意点と温度差。3本を最短で理解するための入り口。</p>
+    </div>
+  </div>
+
+  <div class="execGrid">
+    <!-- LEFT: thesis + pillars -->
+    <div>
+      <div class="thesis">
+        <div class="kicker">Common Backbone · 共通の背骨</div>
+        <p class="pull">「投稿 → 精査 → 蓄積」で止めると伸び悩む。価値は<b>活用・計測・再学習</b>のループを閉じて、はじめて生まれる。</p>
+        <p class="sub">3つのレポートは、書き手も語彙も異なる。しかし根幹の主張はほぼ同じ方向を指している。以下の3本柱は、どのレポートを読んでも浮かび上がる共通命題である。</p>
+      </div>
+
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pn">01</div>
+          <div>
+            <h4>KMの主戦場は「蓄積」から「対話」へ移った</h4>
+            <p>生成AI × RAG によって、KMは静的なDBから対話型インターフェースに移行。3AIとも表現は違えど同じ結論。</p>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pn">02</div>
+          <div>
+            <h4>ボトルネックは投稿不足ではなく「再利用不足」</h4>
+            <p>投稿数から 再利用率 / FCR / deflection / AHT へKPIを切り替えよ — これは3者の共通提言。</p>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pn">03</div>
+          <div>
+            <h4>人の精査はなくならない。ただし役割が変わる</h4>
+            <p>AIがドラフトを生成し、人は「承認・例外裁定・品質基準設計」へ。Human-in-the-loop は共通の作法。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="recipe">
+        <div class="lbl">Recipe · 組み合わせるとこうなる</div>
+        <h3>提案書の王道は、3AIを「なぜ／なに／どう」で使い分けること。</h3>
+        <ol>
+          <li class="c2"><span class="step">WHY</span><span class="who">Claude</span><span>経営層向けの物語 —「蓄積から対話へ」の転換を語らせる。ROI数字とISO 30401でイントロを固める。</span></li>
+          <li class="c3"><span class="step">WHAT</span><span class="who">Gemini</span><span>構造と原理 — SECI→GRAI、PEG（事前拡張生成）、ピアレビュー／トリアージで設計の骨格を作る。</span></li>
+          <li class="c1"><span class="step">HOW</span><span class="who">ChatGPT</span><span>具体プロダクトと事例 — Microsoft / ServiceNow / IBM / Salesforce で実装案とKPI設計を落とす。</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- RIGHT: personas -->
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Three Voices · 三者三様</div>
+      <h3 class="serif" style="font-weight:700;font-size:28px;margin:0 0 18px;line-height:1.2;letter-spacing:-.005em">各AIの“個性”を一行で。</h3>
+
+      <div class="personas">
+        <div class="persona c1">
+          <div class="tag"><span class="chip">ChatGPT</span><span>Implementation · 事例網羅型</span></div>
+          <h4>実装寄り。事例とKPIで勝負する。</h4>
+          <p>Microsoft / ServiceNow / IBM / トランスコスモス / Concentrix を横並びで比較し、BPO現場への落とし込み具体度が最高。<b>KPIを量／質／利用／成果の4層で設計</b>するなど、そのまま実務に使える提言が多い。</p>
+        </div>
+        <div class="persona c2">
+          <div class="tag"><span class="chip">Claude</span><span>Boardroom · 経営俯瞰型</span></div>
+          <h4>俯瞰的。経営層の前で話せる言葉を持っている。</h4>
+          <p>McKinsey Lilli / BCG GENE / Accenture KX / Deloitte など大手コンサル中心。<b>ROI数値とISO 30401 / APQC</b>で制度論に強く、日本企業事例（アフラック・東京ガスなど）にも厚い。</p>
+        </div>
+        <div class="persona c3">
+          <div class="tag"><span class="chip">Gemini</span><span>Theory · 理論×未来志向</span></div>
+          <h4>原理派。SECI→GRAIのように、概念で設計する。</h4>
+          <p>PEG（Pre-Enhanced Generation）、ピアレビュー、Transactive Memory、知識共有のパラドックスなど<b>アカデミック寄りの概念</b>を持ち込む唯一のレポート。想定反論へのQ&Aが丁寧。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="consensus">
+    <div class="cBox agree">
+      <div class="ebrow">● Agree · 全員一致</div>
+      <h3>3AIが、同じ方向を指している命題。</h3>
+      <ul>
+        <li><b>投稿件数KPIは捨てる</b>（再利用率・精度・deflectionへ）</li>
+        <li>ケース／会話ログから<b>AIが自動ドラフト</b>を起票</li>
+        <li><b>RAGが2025以降の事実上の標準</b></li>
+        <li>役割分化（Contributor / Reviewer / Publisher / Champion）</li>
+        <li><b>Human-in-the-loop</b>は不可欠</li>
+        <li>経営報告は<b>コスト＋品質＋顧客価値</b>の3面で語る</li>
+      </ul>
+    </div>
+    <div class="cBox differ">
+      <div class="ebrow">◐ Differ · 3者の温度差</div>
+      <h3>同じ問いから、違う未来像が立ち上がる。</h3>
+      <ul>
+        <li><b>ChatGPT</b> — 将来像として<b>知識グラフ／オントロジー</b>を推す（Fujitsu・Genpact・Accenture "Digital Brain"）</li>
+        <li><b>Claude</b> — <b>歴史的蓄積</b>（McKinsey 10万文書／Accenture KX 15年・500億円）こそAI時代の競争優位</li>
+        <li><b>Gemini</b> — 唯一「<b>あえて共有しない</b>」知識共有のパラドックス（Uncommon Ground）に触れる</li>
+        <li><b>Claude</b>のみ 日本事例に厚い（アフラック・東京ガス・ベル24・NTTデータ・ウィズ）</li>
+        <li><b>ChatGPT</b> — KCS / AQI の具体設計が最も詳細</li>
+        <li><b>Gemini</b> — PEG（事前拡張生成）を唯一フレーミング</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================
+     SECTION 2 — MATRIX
+     ================================================================= -->
+<section id="s2">
+  <div class="secHead">
+    <div class="n">02</div>
+    <div class="tx">
+      <div class="eyebrow">Four Dimensions × Three Voices</div>
+      <h2>観点マトリクス — <br>同じ問いを4つの観点で <em>並列</em> に読む。</h2>
+      <p>投稿・精査／文化・インセンティブ／AI・ツール／成果測定 の4観点で、3AIの回答を並べる。続く「実装プレイブック」でこの表の中身を具体化していく。</p>
+    </div>
+  </div>
+
+  <div class="matrixWrap">
+    <div class="matrix">
+      <div class="mCell mHead"></div>
+      <div class="mCell mHead c1"><span class="ind"></span>ChatGPT</div>
+      <div class="mCell mHead c2"><span class="ind"></span>Claude</div>
+      <div class="mCell mHead c3"><span class="ind"></span>Gemini</div>
+
+      <div class="mCell mRh"><span class="no">Dimension I</span><span class="ti">投稿・精査<br>プロセス</span></div>
+      <div class="mCell">
+        <div class="lead">ケース終了・会話ログから<b>自動起票</b>。KCS役割分化 + AQI重み付きレビュー。</div>
+        <ul><li>MS Customer KM Agent (Visa)</li><li>ServiceNow knowledge_admin / coach</li></ul>
+        <span class="foot">単一ゲート → 役割・状態・ルーブリックへ分散</span>
+      </div>
+      <div class="mCell">
+        <div class="lead">既存高品質データ＋生成AIの<b>二層構造</b>。キュレーション専任者が鮮度維持。</div>
+        <ul><li>Accenture KX 専任管理者</li><li>BCG 1,200人の "地上部隊"</li></ul>
+        <span class="foot">伝統的KMの土台があってAIが増幅器として機能</span>
+      </div>
+      <div class="mCell">
+        <div class="lead"><b>ピアレビュー×トリアージ</b> + AIによる<b>PEG</b>（事前拡張生成）。人は承認者に。</div>
+        <ul><li>IBM Watsonx Knowledge Orchestrator</li><li>パーソル ナレッジQC</li></ul>
+        <span class="foot">即時公開＋事後FB＋定期監査の3シナリオ</span>
+      </div>
+
+      <div class="mCell mRh"><span class="no">Dimension II</span><span class="ti">文化・<br>インセンティブ</span></div>
+      <div class="mCell">
+        <div class="lead">投稿量評価を捨て<b>再利用率</b>で評価。KCSライセンス・Coach認定を非金銭報酬に。</div>
+        <ul><li>PERSOL AIエージェント100件 / 99%非ENG</li><li>Concentrix 定着ハブで採用3倍</li></ul>
+        <span class="foot">"使える実感"を作る・教える・称賛する</span>
+      </div>
+      <div class="mCell">
+        <div class="lead">Accentureは貢献を評価組込。東アジアでは承認文化配慮不足で貢献低下の研究も。</div>
+        <ul><li>KM参加動機づけ成功は11%のみ (APQC)</li><li>85.7%がセキュリティ懸念で遅延</li></ul>
+        <span class="foot">文化なき技術導入は失敗する</span>
+      </div>
+      <div class="mCell">
+        <div class="lead"><b>Knowledge Champion</b> + Total Rewards。"<b>あえて共有しない</b>" Uncommon Ground の設計も。</div>
+        <ul><li>Accenture 年次評価廃止 / リアルタイム評価</li></ul>
+        <span class="foot">共有と非共有のハイブリッド文化</span>
+      </div>
+
+      <div class="mCell mRh"><span class="no">Dimension III</span><span class="ti">AI・ツール<br>活用</span></div>
+      <div class="mCell">
+        <div class="lead">ハイブリッド検索 / Semantic Vector Search。将来は<b>知識グラフ・オントロジー</b>へ。</div>
+        <ul><li>Fujitsu Knowledge Graph RAG</li><li>Accenture "Intelligent Digital Brain"</li></ul>
+        <span class="foot">単純RAGから段階的に進化</span>
+      </div>
+      <div class="mCell">
+        <div class="lead">生成AIで<b>対話層</b>。Glean型の中立検索層も需要大（3年でARR 0→200M$）。</div>
+        <ul><li>McKinsey Lilli / BCG GENE / MS Copilot</li></ul>
+        <span class="foot">キュレーター・ガバナンス・プロンプト設計が新職種</span>
+      </div>
+      <div class="mCell">
+        <div class="lead"><b>RAGが標準</b>。凍結された知識の危険性（Klarna）を反面教師に。Transparent Citations必須。</div>
+        <ul><li>Accenture × AWS Bedrock</li><li>IBM PEG</li></ul>
+        <span class="foot">Live Knowledge + 引用明示で幻覚制御</span>
+      </div>
+
+      <div class="mCell mRh"><span class="no">Dimension IV</span><span class="ti">成果測定<br>(KPI / ROI)</span></div>
+      <div class="mCell">
+        <div class="lead"><b>4層KPI</b>（投稿 / 利用 / 体験 / 事業）。経営報告は工数＋品質＋顧客価値。</div>
+        <ul><li>Salesforce self-help 96% / CSAT +52%</li></ul>
+        <span class="foot">量・質・利用・成果の4層</span>
+      </div>
+      <div class="mCell">
+        <div class="lead"><b>TEI / ROI%</b>で財務接続。使用率計測89.6%だが事業インパクト計測は少数派。</div>
+        <ul><li>MS Copilot 3年ROI 116% / NPV $19.7M</li></ul>
+        <span class="foot">ISO 30401 + APQC 成熟度が共通言語</span>
+      </div>
+      <div class="mCell">
+        <div class="lead">再利用率 / FCR / Cost per Contact / AHT。MetricNet ROI 1,000%級。</div>
+        <ul><li>IBM 1日平均9.3記事閲覧</li></ul>
+        <span class="foot">虚栄KPI（投稿数）からの脱却</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================
+     SECTION 3 — PLAYBOOKS
+     ================================================================= -->
+<section id="s3">
+  <div class="secHead">
+    <div class="n">03</div>
+    <div class="tx">
+      <div class="eyebrow">Implementation Playbooks</div>
+      <h2>具体的に「どうやるか」 — <br>事例 → 5ステップ手順 → <em>KPI</em>。</h2>
+      <p>4観点それぞれに、6つの実装カードを用意した。どの事例にもとづき、何から着手し、何で測るか、を1枚に凝縮する。</p>
+    </div>
+  </div>
+
+  <!-- ============ PB 1 ============ -->
+  <div class="pbHead">
+    <div class="big"><em>I.</em></div>
+    <div class="mid">
+      <span class="ebrow">Dimension I · 観点①</span>
+      <h3>投稿・精査プロセスを、どう回すか。</h3>
+    </div>
+    <div class="rt">6 PLAYBOOKS</div>
+  </div>
+
+  <div class="playbook">
+    <div class="pb c1"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P1-A</span><span class="who">ChatGPT · Microsoft×Visa</span></div>
+      <h4>ケース完了から、AIが自動で記事を起票する。</h4>
+      <div class="case"><span class="lbl">Case</span>Microsoft Customer Knowledge Management Agent を Visa が導入。解決済みケース・会話・メール・ノートから記事を自動起票。<span class="metric">4h → 30分（88%↓）／7,000ケース→700記事</span></div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>ケース終了トリガーを CRM / ITSM に設置する</span></li>
+        <li><span class="sn">02</span><span>AIが会話・メール・ノートから記事候補を生成</span></li>
+        <li><span class="sn">03</span><span>既存記事と差分比較、類似があれば自動更新</span></li>
+        <li><span class="sn">04</span><span>Compliance状態を "Pending" に設定</span></li>
+        <li><span class="sn">05</span><span>KCS Publisher が承認してから公開</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>自動ドラフト比率 / レビューLT / 記事作成工数削減率</div>
+    </div>
+
+    <div class="pb c3"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P1-B</span><span class="who">Gemini · パーソル ナレッジQC</span></div>
+      <h4>ピアレビュー × トリアージで、管理者ボトルネックを外す。</h4>
+      <div class="case"><span class="lbl">Case</span>医療・学術のピアレビューをKMに応用。即時FB / 専門家通知アサイン / 定期監査の3シナリオで集合知を回す。パーソルはQCサークルと統合し人材育成の場にも。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>投稿を「日常改善 / プロセス変更 / ポリシー級」にトリアージ</span></li>
+        <li><span class="sn">02</span><span>日常改善はピアレビュー（いいね＋実用済フラグ）で即時公開</span></li>
+        <li><span class="sn">03</span><span>重要領域はSME（専門家）パネルへ自動アサイン</span></li>
+        <li><span class="sn">04</span><span>四半期ごとに全記事の定期監査</span></li>
+        <li><span class="sn">05</span><span>評価採点がCoach昇格の非金銭報酬に</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>レビュー滞留日数 / 重要度別承認LT / ピア評価参加率</div>
+    </div>
+
+    <div class="pb c3"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P1-C</span><span class="who">Gemini · IBM Watsonx</span></div>
+      <h4>PEG — 未加工データから、AIが "正解データ" を生成する。</h4>
+      <div class="case"><span class="lbl">Case</span>Pre-Enhanced Generation。AIが非構造化ログを読み込み、自然言語の正解データを大量生成。人間は「承認」のみ。幻覚と推論コストを下げるためドメイン毎にセグメント化。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>業務ドメインごとに知識を厳密セグメント化</span></li>
+        <li><span class="sn">02</span><span>応対ログ・チケット・チャット履歴をAIに投入</span></li>
+        <li><span class="sn">03</span><span>AIが構造化ドラフトを自動生成</span></li>
+        <li><span class="sn">04</span><span>SMEが「承認 / 差し戻し / 修正要求」の3択で判定</span></li>
+        <li><span class="sn">05</span><span>承認済み記事のみRAG参照先として登録</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>AI生成ドラフト承認率 / 1記事あたり人的工数 / ドメイン被覆率</div>
+    </div>
+
+    <div class="pb c1"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P1-D</span><span class="who">ChatGPT · ServiceNow + KCS</span></div>
+      <h4>KCS 役割分化と、AQI 重み付きルーブリック。</h4>
+      <div class="case"><span class="lbl">Case</span>ServiceNow は knowledge_admin が重み付きチェックリストを設計、knowledge_coach / domain expert が採点。精査を「属人的な良し悪し」から「明文化されたルーブリック」へ。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>Candidate / Contributor / Publisher のライセンスを定義</span></li>
+        <li><span class="sn">02</span><span>AQI評価項目（正確性・完全性・検索性・再利用性）を重み付き設計</span></li>
+        <li><span class="sn">03</span><span>Coach / Council が月次で採点ワークショップ</span></li>
+        <li><span class="sn">04</span><span>採点結果をダッシュボードに可視化</span></li>
+        <li><span class="sn">05</span><span>権限昇格を非金銭インセンティブに組込</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>AQI平均スコア / リンク率 60-80% / リンク精度 ≥90%</div>
+    </div>
+
+    <div class="pb c2"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P1-E</span><span class="who">Claude · Accenture KX・BCG</span></div>
+      <h4>キュレーション専任者で、鮮度を保つ。</h4>
+      <div class="case"><span class="lbl">Case</span>Accenture KX は10万件の提案書を専任管理者が鮮度維持。BCG は1,200人のローカル担当者を "地上部隊" として配備し、訓練・FB回収・採用推進を担当。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>ドメイン毎にキュレーター（0.5〜1名）を配置</span></li>
+        <li><span class="sn">02</span><span>記事に「最終検証日」「次回レビュー日」を必須属性化</span></li>
+        <li><span class="sn">03</span><span>期限到達記事を自動で検証キューに投入</span></li>
+        <li><span class="sn">04</span><span>キュレーターが陳腐化を確認、更新 / アーカイブ判断</span></li>
+        <li><span class="sn">05</span><span>ローカル担当者が現場FBを吸い上げ本部へ連携</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>期限超過率 / アーカイブ率 / 現場FB件数 / 鮮度指数</div>
+    </div>
+
+    <div class="pb c3"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P1-F</span><span class="who">Gemini · 共通</span></div>
+      <h4>投稿時 LLM 自動スクリーニング（Pre-QC）。</h4>
+      <div class="case"><span class="lbl">Case</span>投稿フォーム裏にLLM APIを連結。フォーマット不備 / 既存記事との重複 / 禁止用語を投稿ボタン押下時に判定。作成者に自己修正を促し精査者の差し戻し工数を削減。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>投稿UIに LLMスクリーニング呼び出しを埋込</span></li>
+        <li><span class="sn">02</span><span>重複候補Top3と差分を即時表示</span></li>
+        <li><span class="sn">03</span><span>禁則語・機密情報・個人情報を検出してブロック</span></li>
+        <li><span class="sn">04</span><span>タグ・カテゴリの自動提案</span></li>
+        <li><span class="sn">05</span><span>自己修正後に精査キューへ流す</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>差し戻し率 / 重複記事減少率 / 投稿所要時間</div>
+    </div>
+  </div>
+
+  <!-- ============ PB 2 ============ -->
+  <div class="pbHead">
+    <div class="big"><em>II.</em></div>
+    <div class="mid">
+      <span class="ebrow">Dimension II · 観点②</span>
+      <h3>文化とインセンティブを、どう設計するか。</h3>
+    </div>
+    <div class="rt">6 PLAYBOOKS</div>
+  </div>
+
+  <div class="playbook">
+    <div class="pb c3"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P2-A</span><span class="who">Gemini · Deloitte Total Rewards</span></div>
+      <h4>Knowledge Champion を公式に任命する。</h4>
+      <div class="case"><span class="lbl">Case</span>Deloitteは24時間365日の承認文化を戦略差別化要因と位置づけ。特定領域のハブ人物をKnowledge Championとして公式任命し、全社会議で表彰。昇進・キャリア開発に直結。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>各プロジェクト / ドメインでSMEを月次で指名</span></li>
+        <li><span class="sn">02</span><span>公式称号と限定バッジを付与</span></li>
+        <li><span class="sn">03</span><span>全社集会で第一期生を大々的に表彰</span></li>
+        <li><span class="sn">04</span><span>Championの記事は "お墨付き" として優先表示</span></li>
+        <li><span class="sn">05</span><span>昇進要件の一項目に組込</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>Champion参画率 / Champion記事の利用率 / 離職率</div>
+    </div>
+
+    <div class="pb c3"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P2-B</span><span class="who">Gemini · Accenture</span></div>
+      <h4>評価制度を、量から「貢献と再利用」へ。</h4>
+      <div class="case"><span class="lbl">Case</span>Accentureは伝統的年次評価を廃止しリアルタイムコーチング型へ。ナレッジ還元を「パフォーマンスのコア」に組込。"余裕があればやる追加タスク" ではなく "日々の業務のコア"。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>MBOに「ナレッジ生産と消費への貢献」を必須項目化</span></li>
+        <li><span class="sn">02</span><span>投稿数ではなく再利用率・精度・改善寄与を計測</span></li>
+        <li><span class="sn">03</span><span>1on1 / 四半期評価でリアルタイムFB</span></li>
+        <li><span class="sn">04</span><span>チーム成果型評価へ移行（ヒーロー型を脱却）</span></li>
+        <li><span class="sn">05</span><span>管理職評価に「チーム再利用率」を追加</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>個人別再利用寄与額 / チーム再利用率 / エンゲージメント</div>
+    </div>
+
+    <div class="pb c1"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P2-C</span><span class="who">ChatGPT · PERSOL・Concentrix</span></div>
+      <h4>共有ギャラリーと勉強会で、使う文化を作る。</h4>
+      <div class="case"><span class="lbl">Case</span>PERSOLは半年で約100件のAIエージェントが稼働、開発者の99%が非ENG。効いた施策は「共有コレクション、勉強会、相談会」という周辺運用。Concentrixは中央ハブでAI採用3倍。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>「ナレッジの再利用事例」ギャラリーを全社公開</span></li>
+        <li><span class="sn">02</span><span>月次勉強会（30分）でTop3事例を発表</span></li>
+        <li><span class="sn">03</span><span>非エンジニア向け相談会を週1で設置</span></li>
+        <li><span class="sn">04</span><span>使い方テンプレートを共有・アレンジ可能に</span></li>
+        <li><span class="sn">05</span><span>成功事例を役員報告に織り込み露出</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>勉強会参加率 / 相談会発生件数 / 横展開事例数</div>
+    </div>
+
+    <div class="pb c1"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P2-D</span><span class="who">ChatGPT · IBM AskIBM</span></div>
+      <h4>AI時代の必修科目は「質問力」である。</h4>
+      <div class="case"><span class="lbl">Case</span>IBM AskIBMは使い方教育で自然文プロンプト比率を<span class="metric">2〜4% → 約10%</span>まで改善。AI時代のKMは記事整備だけでなく "質問力教育" が必要。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>自然文プロンプト講座を入社研修に追加</span></li>
+        <li><span class="sn">02</span><span>「良いプロンプト」ライブラリを社内公開</span></li>
+        <li><span class="sn">03</span><span>チャット履歴を匿名分析、ダメなパターンを共有</span></li>
+        <li><span class="sn">04</span><span>Coachが1on1でプロンプト添削</span></li>
+        <li><span class="sn">05</span><span>半期ごとにプロンプト品質スコアを測定</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>自然文プロンプト比率 / AI回答採用率 / 試行回数</div>
+    </div>
+
+    <div class="pb c3"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P2-E</span><span class="who">Gemini · 独自視点</span></div>
+      <h4>Uncommon Ground — "あえて共有しない" 設計。</h4>
+      <div class="case"><span class="lbl">Case</span>全共有は多様性を破壊しイノベーションを阻害。高度専門ノウハウは属人的な "匠の技" として保護し、全社共有はTransactive Memory（誰が何を知っているか）のインデックスのみに留める。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>知識を「標準化共有 / インデックス共有 / 非共有」に分類</span></li>
+        <li><span class="sn">02</span><span>標準化共有は徹底的に形式知化</span></li>
+        <li><span class="sn">03</span><span>インデックス共有は who-knows-what DBで表現</span></li>
+        <li><span class="sn">04</span><span>非共有領域は専門チーム内のみアクセス権付与</span></li>
+        <li><span class="sn">05</span><span>分類ルールを定期的に棚卸し</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>非共有比率 / インデックス検索成功率 / 専門家コンタクト成立率</div>
+    </div>
+
+    <div class="pb c2"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P2-F</span><span class="who">Claude · BCG 1,200人</span></div>
+      <h4>地上部隊 — ローカル伴走担当を置く。</h4>
+      <div class="case"><span class="lbl">Case</span>BCGは各オフィスに "地上部隊" を配備。ハンズオン訓練、FB回収、採用推進を担当。トップダウンの通達だけでは行動変容しないことを見越した運用。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>主要拠点 / 部門ごとに KM アンバサダーを1〜2名</span></li>
+        <li><span class="sn">02</span><span>新規ツール展開時はアンバサダー先行で運用</span></li>
+        <li><span class="sn">03</span><span>現場課題を隔週で本部にエスカレーション</span></li>
+        <li><span class="sn">04</span><span>アンバサダー同士のコミュニティを運営</span></li>
+        <li><span class="sn">05</span><span>実績優秀者は Champion 候補に</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>アクティブユーザ比率 / 現場FB件数 / 展開リードタイム</div>
+    </div>
+  </div>
+
+  <!-- ============ PB 3 ============ -->
+  <div class="pbHead">
+    <div class="big"><em>III.</em></div>
+    <div class="mid">
+      <span class="ebrow">Dimension III · 観点③</span>
+      <h3>AI／ツールを、どう現場に埋め込むか。</h3>
+    </div>
+    <div class="rt">6 PLAYBOOKS</div>
+  </div>
+
+  <div class="playbook">
+    <div class="pb c3"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P3-A</span><span class="who">Gemini · Accenture × AWS Bedrock</span></div>
+      <h4>RAG × Transparent Citations で幻覚を抑える。</h4>
+      <div class="case"><span class="lbl">Case</span>Amazon Bedrock + Titan でハイブリッド・インテント・アプローチ。回答に社内ナレッジの参照リンクを明示。<span class="metric">FCR向上 / 研修時間 -40%</span>。Klarnaを反面教師に。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>既存FAQ / マニュアルをベクトル化</span></li>
+        <li><span class="sn">02</span><span>権限モデル（誰が何を見られるか）を統合層に組込</span></li>
+        <li><span class="sn">03</span><span>質問ごとに最新ナレッジを検索しLLMに渡す</span></li>
+        <li><span class="sn">04</span><span>回答に参照元リンクを必ず表示</span></li>
+        <li><span class="sn">05</span><span>Thumbs up/down でFB収集、低評価は精査キューへ</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>正答率 / 引用被クリック率 / Thumbs ratio / 初回解決率</div>
+    </div>
+
+    <div class="pb c1"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P3-B</span><span class="who">ChatGPT · Concentrix</span></div>
+      <h4>既存文書を、AIが読める形に作り替える。</h4>
+      <div class="case"><span class="lbl">Case</span>Concentrixは既存KBをそのまま使わず、AI-ready な構造へ再編集・再チャンク化・メタデータ整備。Human-in-the-loopで<span class="metric">正答率 +12%</span>改善。規制産業でも精度向上。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>既存文書をセクション・チャンクに再構造化</span></li>
+        <li><span class="sn">02</span><span>テンプレート・ヘッダー規格を統一</span></li>
+        <li><span class="sn">03</span><span>メタデータ（対象業務・難易度・更新日）を付与</span></li>
+        <li><span class="sn">04</span><span>語彙・意味タグのオントロジーを定義</span></li>
+        <li><span class="sn">05</span><span>AI回答失敗ログからチャンク粒度を継続調整</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>AI正答率 / チャンクヒット精度 / メタデータ充足率</div>
+    </div>
+
+    <div class="pb c1"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P3-C</span><span class="who">ChatGPT · ServiceNow・MS</span></div>
+      <h4>ハイブリッド検索 + Copilot を応対に埋め込む。</h4>
+      <div class="case"><span class="lbl">Case</span>ServiceNow AI Search は hybrid + semantic vector。Microsoft Copilot は応対画面に統合され、オペレーターに要約・回答候補を提示。品質ダッシュボードで参照回数を可視化。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>キーワード＋意味検索のハイブリッドをデフォルト化</span></li>
+        <li><span class="sn">02</span><span>同義語 / 表記ゆれを継続学習</span></li>
+        <li><span class="sn">03</span><span>Copilot を応対ツールに埋込（別窓にしない）</span></li>
+        <li><span class="sn">04</span><span>応対ログからプロンプト改善FBを自動収集</span></li>
+        <li><span class="sn">05</span><span>ゼロヒット検索を毎週レビュー</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>検索成功率 / ゼロヒット率 / Copilot参照回数 / AHT</div>
+    </div>
+
+    <div class="pb c1"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P3-D</span><span class="who">ChatGPT · Mondelēz・Salesforce</span></div>
+      <h4>自己解決ポータルで、問い合わせ自体を減らす。</h4>
+      <div class="case"><span class="lbl">Case</span>Mondelēz は HR を16言語で、<span class="metric">self-service +76% / deflection 30〜60%</span>。Salesforce は Data Cloud + Einstein でレコメンド、<span class="metric">self-help 96% / CSAT +52%</span>。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>顧客／社員向け自己解決ポータルを立ち上げ</span></li>
+        <li><span class="sn">02</span><span>履歴ベースでナレッジ / FAQをパーソナライズ</span></li>
+        <li><span class="sn">03</span><span>未解決時は有人へシームレス連携</span></li>
+        <li><span class="sn">04</span><span>言語・地域別のナレッジ最適化</span></li>
+        <li><span class="sn">05</span><span>deflection率と放棄率を週次でウォッチ</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>self-service率 / deflection率 / CSAT / 放棄率</div>
+    </div>
+
+    <div class="pb c1"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P3-E</span><span class="who">ChatGPT · IBM w3 + AskIT</span></div>
+      <h4>知識の入口を、ひとつに束ねる。</h4>
+      <div class="case"><span class="lbl">Case</span>IBM AskIT は30万件チケット分析→200+共通トピック化、<span class="metric">280,000人・40言語超</span>。w3 は検索・ニュース・アプリ・IT支援を単一基盤に統合、日次5,000件検索。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>散在する業務マニュアル・FAQ・事例DBの棚卸し</span></li>
+        <li><span class="sn">02</span><span>統一RAGに全ナレッジを取り込み</span></li>
+        <li><span class="sn">03</span><span>単一の検索・質問UIを全社標準化</span></li>
+        <li><span class="sn">04</span><span>業務導線（オンボ・応対・QA）に埋め込み</span></li>
+        <li><span class="sn">05</span><span>部門横断のコンテンツ所有者マトリクスを整備</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>日次検索数 / ユーザ被覆率 / ツール切替回数（減）</div>
+    </div>
+
+    <div class="pb c1"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P3-F</span><span class="who">ChatGPT · Fujitsu・Accenture</span></div>
+      <h4>知識グラフで、複雑業務の "つながり" を扱う。</h4>
+      <div class="case"><span class="lbl">Case</span>Fujitsu は文書横断推論・表や図を含む質問対応を知識グラフ強化RAGで実現。Accenture は企業固有の知識・文脈・意思決定ロジックを "Intelligent Digital Brain" として捉える。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>RAGで定着した後、複雑領域を特定</span></li>
+        <li><span class="sn">02</span><span>業務オントロジー（概念・関係）を定義</span></li>
+        <li><span class="sn">03</span><span>知識グラフを構築し既存RAGと接続</span></li>
+        <li><span class="sn">04</span><span>グラフ経由の推論と文書検索を組合せ回答</span></li>
+        <li><span class="sn">05</span><span>エージェント協調へ段階的拡張</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>複雑質問の正答率 / グラフ被覆領域数 / エージェント処理成功率</div>
+    </div>
+  </div>
+
+  <!-- ============ PB 4 ============ -->
+  <div class="pbHead">
+    <div class="big"><em>IV.</em></div>
+    <div class="mid">
+      <span class="ebrow">Dimension IV · 観点④</span>
+      <h3>成果を、どう測り・どう語るか。</h3>
+    </div>
+    <div class="rt">6 PLAYBOOKS</div>
+  </div>
+
+  <div class="playbook">
+    <div class="pb c1"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P4-A</span><span class="who">ChatGPT 提案</span></div>
+      <h4>4層KPI を同時に設計する。</h4>
+      <div class="case"><span class="lbl">Case</span>MS / ServiceNow のダッシュボードで確立した4層構造。量・質・利用・成果を同時に測らないと、経営報告で説得力を欠く。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>①プロセス: 自動ドラフト比率・レビューLT・メタデータ充足</span></li>
+        <li><span class="sn">02</span><span>②利用: リンク率60-80%・精度≥90%・ゼロヒット・CTR</span></li>
+        <li><span class="sn">03</span><span>③体験: self-service・CSAT・deflection・要改訂数</span></li>
+        <li><span class="sn">04</span><span>④事業: AHT・FCR・立上短縮・工数削減・売上寄与</span></li>
+        <li><span class="sn">05</span><span>BIダッシュボードに4象限で配置し経営報告テンプレ化</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>各層ごとの月次トレンド / 経営報告1枚絵</div>
+    </div>
+
+    <div class="pb c2"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P4-B</span><span class="who">Claude · Forrester TEI</span></div>
+      <h4>ROI計算式を、標準化する。</h4>
+      <div class="case"><span class="lbl">Case</span>Copilot 大企業TEI <span class="metric">3年ROI 116% / NPV $19.7M / 月9h</span>。中小ROIは<span class="metric">最大353%</span>。まず内部コスト削減と利用率、次に品質・顧客価値へ拡張する二段設計。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>分子: (削減時間×人件費)＋(ケース削減×単価)＋(立上短縮×生産寄与)</span></li>
+        <li><span class="sn">02</span><span>分子にさらに 品質事故回避額 / 売上寄与を加算</span></li>
+        <li><span class="sn">03</span><span>分母: 年間運用コスト + 精査人件費</span></li>
+        <li><span class="sn">04</span><span>四半期ごとに分子構成の比率変化を可視化</span></li>
+        <li><span class="sn">05</span><span>Forrester TEI テンプレを流用し外部監査に耐える形に</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>ROI% / NPV / Payback Period</div>
+    </div>
+
+    <div class="pb c3"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P4-C</span><span class="who">Gemini · APQC 2025</span></div>
+      <h4>主KPIを、再利用率 Reuse Rate に置き換える。</h4>
+      <div class="case"><span class="lbl">Case</span>投稿数は "Vanity Metric"。APQC 2025 が強調する通り、ビジネス成果と直結する指標が成功条件。AvePoint 2025では使用率89.6%追跡だが事業インパクト計測はごく少数。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>各記事に「閲覧・業務利用・引用」のイベントを付与</span></li>
+        <li><span class="sn">02</span><span>再利用率 = 業務利用件数 / 蓄積件数</span></li>
+        <li><span class="sn">03</span><span>BIダッシュボードの Top KPI に配置</span></li>
+        <li><span class="sn">04</span><span>投稿数KPIをダッシュボードから外す</span></li>
+        <li><span class="sn">05</span><span>再利用0件の記事は定期アーカイブ対象</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>Reuse Rate / ゾンビ記事比率 / 1記事あたり平均利用回数</div>
+    </div>
+
+    <div class="pb c3"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P4-D</span><span class="who">Gemini · MetricNet</span></div>
+      <h4>FCR / AHT / Cost per Contact — 事業直結KPI。</h4>
+      <div class="case"><span class="lbl">Case</span>MetricNet ベンチマーク改善は多くの場合 <span class="metric">ROI 1,000%（10倍）超</span>。AHT短縮が利益率をダイレクトに押し上げる。事例: AIナレッジハブで FCR +36%（金融）。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>応対ログから AHT・FCR・Cost per Contact を日次集計</span></li>
+        <li><span class="sn">02</span><span>ナレッジ参照の有無で差分を比較</span></li>
+        <li><span class="sn">03</span><span>ナレッジ活用した対応の成果をダッシュボード表示</span></li>
+        <li><span class="sn">04</span><span>低 FCR 案件のナレッジギャップを月次レビュー</span></li>
+        <li><span class="sn">05</span><span>改善案件をナレッジ下書きに自動変換（PEGと連結）</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>FCR / AHT / Cost per Contact / ナレッジ依存度</div>
+    </div>
+
+    <div class="pb c2"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P4-E</span><span class="who">Claude · 東京ガス・トラコス</span></div>
+      <h4>オンボーディング短縮を、財務効果に換算する。</h4>
+      <div class="case"><span class="lbl">Case</span>東京ガス<span class="metric">年間11,000h削減</span>。トラコスは<span class="metric">エスカレーション率 約6割削減</span>。離職率の高いBPOで教育コスト削減は採用経済性に直結する。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>新人の独り立ちまでの日数を標準値として測定</span></li>
+        <li><span class="sn">02</span><span>ナレッジ自己解決環境を導入、座学比率を下げる</span></li>
+        <li><span class="sn">03</span><span>新人1人あたり初期3ヶ月のナレッジ閲覧数を計測</span></li>
+        <li><span class="sn">04</span><span>同等スキル到達までの期間短縮幅を算出</span></li>
+        <li><span class="sn">05</span><span>「機会損失の回避」として財務インパクト化</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>独り立ち日数 / 新人エスカレーション率 / 研修工数</div>
+    </div>
+
+    <div class="pb c2"><span class="ribbon"></span>
+      <div class="topRow"><span class="sid">P4-F</span><span class="who">Claude · ISO 30401・APQC</span></div>
+      <h4>ISO 30401 / APQC 成熟度を、共通言語にする。</h4>
+      <div class="case"><span class="lbl">Case</span>ISO 30401:2018 は知識ライフサイクル＋文化・環境・共通理解・反復性の4原則。APQC は45年超・1,000社超のデータで戦略・人・プロセス・ITの4カテゴリ5段階評価。</div>
+      <ol class="steps">
+        <li><span class="sn">01</span><span>APQC 成熟度テンプレで自社を5段階評価</span></li>
+        <li><span class="sn">02</span><span>ギャップ分析で次フェーズを特定</span></li>
+        <li><span class="sn">03</span><span>ISO 30401 の4原則を社内ガバナンス文書に反映</span></li>
+        <li><span class="sn">04</span><span>半期毎に再評価し進捗を可視化</span></li>
+        <li><span class="sn">05</span><span>取引先 / 経営層への説明共通言語として活用</span></li>
+      </ol>
+      <div class="kpi"><b>Measure</b>成熟度レベル / 原則適合度 / ギャップ解消率</div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================
+     SECTION 4 — ROADMAP
+     ================================================================= -->
+<section id="s4">
+  <div class="secHead">
+    <div class="n">04</div>
+    <div class="tx">
+      <div class="eyebrow">Roadmap · 12+ months</div>
+      <h2>ロードマップ — <br>3AIの提言を、<em>同じ時間軸</em>に重ねる。</h2>
+      <p>短期・中期・長期に3AIの提言を重ね合わせる。共通項が太く、独自項が細く書かれているイメージ。</p>
+    </div>
+  </div>
+
+  <div class="rmap">
+    <div class="rmapGrid">
+      <div class="phase">
+        <div class="phTop">
+          <div>
+            <div class="phN">Phase 01 · 〜3ヶ月</div>
+            <h3>短 期<em>Quick Wins · 計測開始と基盤整備</em></h3>
+          </div>
+          <span class="dot"></span>
+        </div>
+        <div class="pBlock c1">
+          <div class="bt"><span class="ind"></span><span class="ai">ChatGPT</span></div>
+          <div class="lbl">ルール整備と計測開始</div>
+          <ul>
+            <li>コンテンツ標準 / タグ体系</li>
+            <li>記事状態 / レビューSLA</li>
+            <li>AQI簡易版導入</li>
+            <li>検索ログ / ゼロヒット計測</li>
+            <li>上位FAQ領域の自動下書きPoC</li>
+          </ul>
+        </div>
+        <div class="pBlock c3">
+          <div class="bt"><span class="ind"></span><span class="ai">Gemini</span></div>
+          <div class="lbl">Quick Wins（既存アセット最適化）</div>
+          <ul>
+            <li>「いいね／業務利用」ピアレビュー機能</li>
+            <li>再利用率・FCR のトラッキング開始</li>
+            <li>ナレッジチャンピオン第一期任命</li>
+          </ul>
+        </div>
+        <div class="pBlock c2">
+          <div class="bt"><span class="ind"></span><span class="ai">Claude</span></div>
+          <div class="lbl">土台論で言及</div>
+          <ul>
+            <li>ISO 30401 / APQC で自己診断</li>
+            <li>高品質データ整備の棚卸し</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phTop">
+          <div>
+            <div class="phN">Phase 02 · 3〜12ヶ月</div>
+            <h3>中 期<em>Integration · 活用導線と評価組込</em></h3>
+          </div>
+          <span class="dot"></span>
+        </div>
+        <div class="pBlock c1">
+          <div class="bt"><span class="ind"></span><span class="ai">ChatGPT</span></div>
+          <div class="lbl">活用導線への埋め込み</div>
+          <ul>
+            <li>ハイブリッド検索</li>
+            <li>オペレーター支援 / 自己解決チャネル連携</li>
+            <li>Coach制度</li>
+            <li>月次再利用レビュー</li>
+            <li>品質スコア運用</li>
+          </ul>
+        </div>
+        <div class="pBlock c3">
+          <div class="bt"><span class="ind"></span><span class="ai">Gemini</span></div>
+          <div class="lbl">評価統合 + AIプロセス支援</div>
+          <ul>
+            <li>人事評価に「ナレッジ貢献」を正式組込</li>
+            <li>LLMスクリーニング（重複/禁則/タグ自動提案）</li>
+            <li>管理者のQC負荷を半減</li>
+          </ul>
+        </div>
+        <div class="pBlock c2">
+          <div class="bt"><span class="ind"></span><span class="ai">Claude</span></div>
+          <div class="lbl">文化・ガバナンス・測定の三位一体</div>
+          <ul>
+            <li>キュレーター専任配置</li>
+            <li>パーミッション認識データ統合層</li>
+            <li>トレーニング「地上部隊」展開</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phTop">
+          <div>
+            <div class="phN">Phase 03 · 1年〜</div>
+            <h3>長 期<em>Transformation · AI主導ナレッジ生成</em></h3>
+          </div>
+          <span class="dot"></span>
+        </div>
+        <div class="pBlock c1">
+          <div class="bt"><span class="ind"></span><span class="ai">ChatGPT</span></div>
+          <div class="lbl">ナレッジ基盤の高度化</div>
+          <ul>
+            <li>ケース起点の恒常的自動記事化</li>
+            <li>既存記事の自動更新</li>
+            <li>業務オントロジー / 知識グラフ</li>
+            <li>エージェント協調</li>
+            <li>経営ダッシュボード</li>
+          </ul>
+        </div>
+        <div class="pBlock c3">
+          <div class="bt"><span class="ind"></span><span class="ai">Gemini</span></div>
+          <div class="lbl">GenAI SECI（GRAI）の実現</div>
+          <ul>
+            <li>RAG対話アシスタント全社展開</li>
+            <li>Transparent Citations標準化</li>
+            <li>PEGで投稿・精査を「承認」に反転</li>
+          </ul>
+        </div>
+        <div class="pBlock c2">
+          <div class="bt"><span class="ind"></span><span class="ai">Claude</span></div>
+          <div class="lbl">対話型KMへの移行完了</div>
+          <ul>
+            <li>伝統KM × 対話層 × 測定 の完成</li>
+            <li>新職種（キュレーター/ガバナンス/プロンプト設計者）の定着</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="rmNote">
+      <div class="big">3AIとも <b>短期=計測開始 / 中期=評価連動 / 長期=AI主導ナレッジ生成</b> という構造は一致する。違うのは呼び方と重心 — <em style="font-style:italic">ChatGPT=事例、Claude=制度、Gemini=理論</em>。</div>
+      <div class="sig">— end of reading</div>
+    </div>
+  </div>
+
+  <footer>
+    <div>
+      <div class="logo">KM · BENCHMARK · REVIEW</div>
+      <div class="cp">© 2026 comparative reading · single-page · editorial layout · 18 playbooks · 3 AI voices</div>
+    </div>
+    <div class="legend">
+      <span class="lg"><span class="pip c1"></span>ChatGPT</span>
+      <span class="lg"><span class="pip c2"></span>Claude</span>
+      <span class="lg"><span class="pip c3"></span>Gemini</span>
+    </div>
+  </footer>
+</section>
+
+</main>
+
+<script>
+  const plain = document.getElementById('plainMode');
+  if(plain){
+    plain.addEventListener('change', () => {
+      document.body.classList.toggle('plain', plain.checked);
+      localStorage.setItem('wf_plain', plain.checked ? '1' : '0');
+    });
+    if (localStorage.getItem('wf_plain') === '1') { plain.checked = true; document.body.classList.add('plain'); }
+  }
+</script>
+</body>
+</html>
